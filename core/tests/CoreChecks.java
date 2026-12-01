@@ -56,6 +56,30 @@ public final class CoreChecks {
   }
   // Changing spatial controls while rendering must stay finite and bounded.
   Sound.Renderer stress=new Sound.Renderer(h);stress.touch(new Geometry.Point(600,0),"line");short[] buffer=new short[512];for(int i=0;i<50;i++){s.spatial=i%3;s.volume=.6;s.width=i%2==0?90:15;s.pitch=1;s.elevation=40;s.swap=i%3==0;stress.render(buffer,256,s);for(short value:buffer)check(Math.abs((int)value)<28000,"settings changes bounded");}
-  System.out.println("PASS "+checks+" assertions: 2500 geometries, HRTF mirror/orientation, path markers, PCM levels and settings. Audio checks elapsed "+((System.nanoTime()-started)/1_000_000)+" ms.");
+  for(int step=0;step<BasicStart.STEP_COUNT;step++){
+   check(!BasicStart.title(step).isEmpty()&&!BasicStart.instruction(step).isEmpty(),"basic start text "+step);
+   Geometry bg=BasicStart.geometry(step);check(!bg.shapes.isEmpty(),"basic start geometry "+step);
+   Sound.Program bp=BasicStart.program(step,s);check(!bp.spans.isEmpty()&&bp.duration>0&&bp.duration<30,"basic start program "+step);
+  }
+  check(BasicStart.evaluateStep4(true).contains("Correcto")&&BasicStart.evaluateStep4(false).contains("cerrada"),"basic start evaluation");
+  String mixedSession=Json.write(Json.object("schema",1,"id","test-session-123456","events",Arrays.asList(
+   Json.object("type","figure"),
+   Json.object("type","guided_activity"),
+   Json.object("type","answer","correct",true,"elapsed",1500,"profile","soft"),
+   Json.object("type","answer","correct",false,"elapsed",2500,"settings",Json.object("profile",1)),
+   Json.object("type","hint"),
+   Json.object("type","rating","effort",3),
+   Json.object("type","guided_self_report_found"),
+   Json.object("type","image_import"),
+   Json.object("type","camera_static"),
+   Json.object("type","trace_compare"),
+   Json.object("type","basic_start_completed")
+  )));
+  Map<String,Object> analyzed=SessionSummary.analyze(mixedSession);
+  check(((Number)analyzed.get("figures")).intValue()==2,"cross-platform figure count");
+  check(((Number)analyzed.get("answers")).intValue()==2&&((Number)analyzed.get("correct")).intValue()==1,"cross-platform answer count");
+  check(((Number)analyzed.get("hints")).intValue()==1&&((Number)analyzed.get("traceComparisons")).intValue()==1,"hint and trace comparison counts");
+  check(SessionSummary.describe(mixedSession).contains("Cuerda: 0 de 1"),"cross-platform profile mapping");
+  System.out.println("PASS "+checks+" assertions: 2500 geometries, HRTF mirror/orientation, path markers, PCM levels, basic start, session summary and settings. Audio checks elapsed "+((System.nanoTime()-started)/1_000_000)+" ms.");
  }
 }

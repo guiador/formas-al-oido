@@ -13,8 +13,8 @@ La primera pestaña permite elegir entre 29 actividades. Escucha la descripción
 y después el contorno. Pulsa Explorar lienzo. No necesitas pantalla táctil.
 Tab y Mayúsculas+Tab recorren controles. Los botones y listas son nativos.
 Puedes mantener NVDA o Narrador. Si las voces se superponen, desactiva Voz
-propia de entrenamiento en Sonido y mando. La voz usa una voz instalada;
-instala una voz española en Windows si tu equipo sólo ofrece otro idioma.
+propia de entrenamiento en Sonido y mando. Incluye voz local Genny, sin
+necesitar SAPI. Puedes desactivar Genny para usar una voz instalada.
 
 LIENZO
 Flechas: paso de 10 unidades. Mayúsculas+flechas: 2. Control+flechas: 30.
@@ -42,17 +42,19 @@ Se detiene al salir de la aplicación, perder el foco o desactivar la opción.
 Puede seguirse entrenando sin vibración. No se ha probado con un mando real.
 
 IMÁGENES Y RESULTADOS
-Importa un dibujo o foto; el procesamiento es local y acotado por contraste.
-No identifica objetos, texto ni profundidad. Incluye círculo, casa y cuadrado
-con hueco. La cámara en directo todavía no está implementada en Windows.
+Importa un dibujo o foto; el detector local prioriza hasta seis objetos con
+confianza mínima del sesenta por ciento. Las etiquetas son hipótesis y las
+cajas son zonas de contacto, no siluetas. Los ejemplos de círculo, casa y
+cuadrado con hueco conservan contornos por contraste. No hay OCR ni profundidad
+inferida. La cámara en directo todavía no está implementada en Windows.
 Puedes tomar una captura con otra aplicación e importarla.
 Sesión permite guardar impresiones y exportar JSON. No incluye fotos, sus
-contornos ni rutas de origen. No se envía nada automáticamente a este chat.
+contornos ni rutas de origen. Los motores locales no envían fotos. El botón de API de Imagen inteligente transmite la captura completa al proveedor configurado; puede tener coste. No se envía nada automáticamente a este chat.
 Los ajustes y la sesión actual se guardan en %LOCALAPPDATA%\FormasAlOido.
 Cada sesión nueva se conserva en sessions/session-IDENTIFICADOR.json.
 Una apertura posterior ya no reemplaza los resultados de la anterior.
 Un session-current.json antiguo se conserva si existe. Exportar guarda
-la sesión abierta; todavía no hay visor del historial desde la interfaz.
+la sesión abierta; Ver sesiones guardadas permite consultar y exportar otra sin mezclarla. Iniciar otra sesión conserva la anterior.
 
 VERIFICACIÓN Y LÍMITES
 Pruebas automáticas del núcleo y de apertura de las dos interfaces.
@@ -100,7 +102,7 @@ con anterior, repetir y siguiente. Las operaciones agrupadas conservan el
 contexto y las ecuaciones explican cambios y motivos en ambos miembros.
 Hay llevadas/préstamos, ejemplos de álgebra y trigonometría, voces instaladas,
 historial de sesión y plano cartesiano con recorrido y marcas de ejes.
-No requiere Python. Genny no se incluye: sólo se exporta un guion opcional.
+No requiere Python. Incluye la voz local Genny; también permite exportar un guion opcional para un motor externo.
 No lee fórmulas ni el desarrollo de una pizarra fotografiada.
 Manual: https://github.com/guiador/formas-al-oido/blob/main/docs/MATEMATICAS.md
 

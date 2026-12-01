@@ -2,6 +2,8 @@
 
 ## Qué se puede probar
 
+La revisión local añade **Escuchar guía**, con inicio, fin y repetición de los tramos de una ruta, también más despacio. Consulta [el recorrido completo](ESCUCHAR-GUIA.md). Reutiliza los trazos y el formato de proyecto existentes.
+
 Una persona dibuja o remarca y otra escucha el movimiento, en el mismo equipo. El trazo se conserva como puntos ordenados y tiempos, con separación al levantar el puntero. Después puede repetirse completo, por trazo o por fragmentos de hasta veinte segmentos. El ajuste de duración de Sonido ralentiza o acelera su reproducción.
 
 También se puede recorrer una imagen por filas, columnas, cuadrantes, interior de silueta o contorno desde una referencia. Se usan muestras de una cuadrícula, no una reproducción de cada píxel original. La separación controla el detalle. X se representa con el motor espacial o código mono, Y con altura tonal y luminosidad con intensidad. Una señal breve separa filas, columnas o cuadrantes.
@@ -50,5 +52,7 @@ No se abren estudios DICOM ni se preservan sus parámetros clínicos, orientaci�
 Guardar proyecto produce un `.formas.json` compatible entre Android y Windows. Incluye trazos, etiquetas, tiempos y cierres; no incluye el fondo. Comparte el fondo por separado sólo si corresponde y vuelve a importarlo con la misma orientación y proporción. Se mantienen las coordenadas del lienzo de 600 × 450; no existe calibración física de tamaños.
 
 El proyecto puede revelar escritura, rasgos o ubicaciones aunque no incluya la fotografía. Revísalo antes de compartirlo. El JSON de resultados se exporta aparte y no contiene etiquetas, puntos del trazo ni fotos. El programa no envía archivos a este chat ni publica proyectos en GitHub.
+
+La copia local del proyecto usa temporal y respaldo, con snapshots aproximadamente cada dos segundos durante la captura y al terminar un trazo. Se intenta recuperar una copia válida si el archivo principal falla. No sustituye Guardar proyecto ni garantiza conservar cambios posteriores al último guardado completado ante un cierre forzado.
 
 La colaboración en directo funciona en un mismo dispositivo. Entre dos equipos se comparten proyectos mediante archivos; todavía no hay transmisión remota sincronizada del puntero. Los ejemplos automáticos y las pruebas de software no sustituyen una evaluación de escucha, TalkBack/NVDA/Narrador, tacto y mandos con usuarios reales.

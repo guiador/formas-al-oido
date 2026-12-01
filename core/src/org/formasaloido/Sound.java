@@ -96,7 +96,7 @@ public final class Sound {
    monoPosition+=(desired-monoPosition)*.002;
    double code=amount==0?0:monoPosition;
    double bright=Math.max(0,Math.min(1,s.brightness+code*.5));
-   double mono=wave(phase,s.profile,bright,kind)*amplitude;
+   double mono=wave(phase,s.profile,bright,kind,touchAge/(double)RATE)*amplitude;
    tremoloPhase+=2*Math.PI*(4+code*2)/RATE;if(tremoloPhase>2*Math.PI)tremoloPhase-=2*Math.PI;
    // Preserve short corner/start/end cues; modulate only sustained material.
    if(code!=0&&(kind.equals("line")||kind.equals("raster")||kind.equals("region")))mono*=1-.28*Math.abs(code)+.28*Math.abs(code)*Math.cos(tremoloPhase);
@@ -105,6 +105,29 @@ public final class Sound {
    double gain=s.volume*2;if(s.swap){double a=l;l=r;r=a;}out[2*i]=(short)(Math.tanh(l*gain)*28000);out[2*i+1]=(short)(Math.tanh(r*gain)*28000);
   }}
   private boolean joins(Span a,Span b){return a.kind.equals("line")&&b.kind.equals("line")&&Math.abs(a.start+a.duration-b.start)<.00001;}
-  double wave(double p,int profile,double brightness,String kind){if(kind.equals("air")||kind.equals("near")){noise=(noise*1664525+1013904223)&0xffffffffL;return .7*Math.sin(p)+.3*((noise/2147483648.0)-1);}if(!kind.equals("line")&&!kind.equals("raster")&&!kind.equals("region")&&!kind.equals("vertex"))return .8*Math.sin(p)+.2*Math.sin(3*p);double v=0,weight=0;int count=3+(int)(brightness*10);for(int k=1;k<=count;k++){double a;if(profile==0)a=1.0/(k*k);else if(profile==1)a=Math.exp(-k*.28)/k;else{if(k%2==0)continue;a=1.0/k;}v+=a*Math.sin(k*p);weight+=a;}if(kind.equals("region"))v=.7*v+.15*Math.sin(p*1.25)+.15*Math.sin(p*1.5);return weight==0?0:v/weight;}
+  /** Genny-inspired physical/FM/inharmonic synthesis for markers, vertices, regions and profiles. */
+  double wave(double p,int profile,double brightness,String kind,double age){
+   if(kind.equals("air")||kind.equals("near")){noise=(noise*1664525+1013904223)&0xffffffffL;return .7*Math.sin(p)+.3*((noise/2147483648.0)-1);}
+   if(kind.equals("corner"))return .68*Math.sin(p)+.22*Math.sin(2.76*p)+.10*Math.sin(5.40*p);
+   if(kind.equals("turn")||kind.equals("bend"))return Math.sin(p+.85*Math.sin(2.0*p));
+   if(kind.equals("closed"))return .60*Math.sin(p)+.25*Math.sin(2.0*p)+.15*Math.sin(3.01*p);
+   if(kind.equals("start")||kind.equals("end"))return .74*Math.sin(p)+.18*Math.sin(2.0*p)+.08*Math.sin(4.0*p);
+   if(!kind.equals("line")&&!kind.equals("raster")&&!kind.equals("region")&&!kind.equals("vertex"))return .8*Math.sin(p)+.2*Math.sin(3*p);
+   if(kind.equals("vertex")){
+    double env=Math.exp(-age*6.0);
+    return (.64*Math.sin(p)+.24*env*Math.sin(2.0*p)+.12*env*Math.sin(4.02*p))/(0.64+0.36*env);
+   }
+   double v=0,weight=0;int count=3+(int)(brightness*10);
+   for(int k=1;k<=count;k++){
+    double a;
+    if(profile==0)a=1.0/(k*k);
+    else if(profile==1)a=Math.exp(-k*.26)/k;
+    else{if(k%2==0)continue;a=1.0/k;}
+    double stretch=profile==1?Math.sqrt(1.0+0.0004*k*k):1.0;
+    v+=a*Math.sin(k*stretch*p);weight+=a;
+   }
+   if(kind.equals("region"))v=.68*v+.17*Math.sin(p*1.25)+.15*Math.sin(p*1.5);
+   return weight==0?0:v/weight;
+  }
  }
 }

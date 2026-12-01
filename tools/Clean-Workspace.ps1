@@ -2,6 +2,7 @@
 param([switch]$KeepDependencyCache)
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
+. (Join-Path $PSScriptRoot 'Build-Helpers.ps1')
 $relativeTargets=@('android/build','windows/build','android/tests/out','core/tests/out','audio/tests/out','tools/tests/out','android/tools/kemar','android/tools/compact.zip','prototipo.tar.gz')
 if(-not $KeepDependencyCache){$relativeTargets+=@('tools/ai-cache','tools/audio-cache','tools/tts-cache','windows/tools/x32','windows/tools/x64','windows/tools/temurin-x32.zip','windows/tools/temurin-x64.zip','core/assets/vision/model.onnx','core/assets/vision/model-standard.onnx','core/assets/openal')}
 $boundary=[IO.Path]::GetFullPath($root).TrimEnd([char]92,[char]47)+[IO.Path]::DirectorySeparatorChar
@@ -13,8 +14,8 @@ foreach($relative in $relativeTargets){
  if(-not(Test-Path -LiteralPath $target)){continue}
  $tracked=@(& git -C $root ls-files -- $relative)
  if($LASTEXITCODE -ne 0 -or $tracked.Count -gt 0){throw "No se reciclan archivos de código versionados: $target"}
+ Assert-GeneratedPath $target $root
  $item=Get-Item -LiteralPath $target -Force
- if(($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0){throw "No se recicla un enlace: $target"}
  $children=if($item.PSIsContainer){@(Get-ChildItem -LiteralPath $target -Recurse -Force)}else{@()}
  if($children | Where-Object {($_.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0 -or $_.Name -eq '.git'}){throw "Hay enlaces o repositorios dentro de $target"}
  $size=if($item.PSIsContainer){($children | Where-Object {-not $_.PSIsContainer} | Measure-Object -Property Length -Sum).Sum}else{$item.Length}

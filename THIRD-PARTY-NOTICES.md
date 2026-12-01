@@ -31,3 +31,7 @@ JNA 5.17.0 se utiliza bajo la alternativa Apache-2.0 de su licencia dual Apache-
 ## Reconocimiento de imágenes
 
 La entrega Android 0.9 / Windows 0.4 incorpora ONNX Runtime 1.16.3 (MIT), paquetes auxiliares Microsoft/.NET (MIT) y SSD-MobileNetV1 opset 12 de ONNX Model Zoo en variantes int8/float32. Se incluyen las licencias, avisos de terceros, ficha del modelo y nota de procedencia en `core/assets/vision/`. La ficha específica declara MIT y se conserva también la licencia Apache-2.0 del repositorio de modelos. Los servicios Gemini y APIs compatibles se configuran por el usuario; no se redistribuyen sus modelos remotos.
+
+## Galería de fotografías y documentos reales de prueba
+
+La carpeta `core/assets/gallery/` incluye seis imágenes reales en dominio público o bajo dedicación `CC0 1.0` procedentes de Wikimedia Commons, Metropolitan Museum of Art Open Access y U.S. National Park Service, reducidas sin metadatos EXIF para pruebas locales sin conexión. Las fuentes exactas, autores, licencias individuales y hashes SHA256 se detallan en `core/assets/gallery/GALLERY-NOTICE.md`, incluido en los paquetes Android y Windows.

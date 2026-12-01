@@ -8,6 +8,7 @@ Android y Windows compilan estos mismos archivos Java, sin dependencias de Andro
 - Sound: programas de recorrido, perfiles, estéreo, HRTF y código mono.
 - MathSpeech y GennyVoice: pronunciación matemática y voz local sin TTS del sistema.
 - SceneMap: detecciones filtradas y priorizadas, zonas de contacto y nodos espaciales.
+- LocalStore: snapshots locales asíncronos, reemplazo, respaldo y recuperación validada; MathDraft: borrador privado de una lección con notas, cursor y entrada pendiente. No cambian los formatos portátiles existentes.
 - ImageTrace: contornos por contraste para dibujos de ejemplo; no se usa para explorar fotografías reconocidas.
 
 `assets/` contiene las mediciones KEMAR y su atribución. Cada aplicación las incluye en su paquete. `tests/` verifica geometría, audio, extracción y límites; se ejecuta desde la raíz con `core/test.ps1 -Jdk RUTA`. `android/test.ps1` conserva compatibilidad con las instrucciones anteriores y delega aquí.

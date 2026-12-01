@@ -4,17 +4,17 @@ Aplicación Java para Android 8.0 o posterior. No usa WebView. APK de pruebas pa
 
 ## Nuevo: matemáticas
 
-Abre Matemáticas para pizarra progresiva, operaciones, ecuaciones lineales, ejemplos algebraicos/trigonométricos y plano cartesiano sonoro. El cálculo está en Java y usa un TTS instalado; no necesita Python. [Manual y límites](../docs/MATEMATICAS.md).
+Abre Matemáticas para pizarra progresiva, operaciones, ecuaciones lineales, ejemplos algebraicos/trigonométricos y plano cartesiano sonoro. El cálculo está en Java. Incluye voz local Genny y permite elegir un TTS instalado; no necesita Python. [Manual y límites](../docs/MATEMATICAS.md).
 
 ## Imágenes y cámara
 
 La pestaña Imagen permite importar archivos con el selector de Android, abrir cámara, congelar una captura o activar análisis periódico. Los ajustes de extracción están plegados al inicio. Incluye ejemplos locales de círculo, cuadrado con hueco y casa.
 
-Procesamiento local acotado: luminancia, umbral automático ajustable para dibujos o bordes Sobel para fotos, trazado de fronteras de píxel y simplificación RDP. Resolución máxima de análisis 256 píxeles, presupuesto de contornos y 160 puntos por contorno. Los recortes interiores conservan su signo para relleno y negativo. No identifica objetos, texto ni profundidad. Los trazos gruesos pueden producir doble borde.
+Las fotografías y capturas usan detección local: hasta seis objetos con confianza mínima de 0.60. Las cajas son zonas de contacto y las etiquetas son hipótesis; no son siluetas ni profundidad. Los ejemplos de clase conservan extracción por contraste, trazado de fronteras y simplificación RDP, con análisis de hasta 256 píxeles y 160 puntos por contorno. Los huecos conservan su signo para relleno y negativo; los trazos gruesos pueden producir doble borde. No incluye OCR. Consulta [Imagen inteligente](../docs/IMAGEN-INTELIGENTE.md).
 
 La cámara usa Camera2 y un único ImageReader YUV; se procesa solo luminancia. Entrega aproximadamente un fotograma por segundo, reducido y corregido por orientación del sensor y pantalla. El análisis periódico intenta una actualización cada dos segundos si la anterior terminó. Al explorar, se congela la geometría y se cierra la cámara. Al salir de la pantalla o pausar la app, también se cierra. La tasa real y compatibilidad deben comprobarse en el dispositivo.
 
-La importación corrige orientación EXIF y compone transparencia sobre blanco, con decodificación reducida. La copia estática queda en privado; Guardar copia genera PNG sin EXIF y Eliminar copia borra la copia privada. Exportar sesión no incluye fotos ni sus geometrías, nombres o rutas: registra identificadores aleatorios de fuente/análisis, ajustes, cantidades e impresiones. No se envían imágenes por red.
+La importación corrige orientación EXIF y compone transparencia sobre blanco, con decodificación reducida. La copia estática queda en privado; Guardar copia genera PNG sin EXIF y Eliminar copia borra la copia privada. Exportar sesión no incluye fotos ni sus geometrías, nombres o rutas: registra identificadores aleatorios de fuente/análisis, ajustes, cantidades e impresiones. Los motores locales no envían imágenes. En Imagen inteligente, el botón de API transmite la captura completa al proveedor configurado; requiere una acción explícita y puede tener coste.
 
 Consultar PRUEBA-EN-CLASE.md para una comparación breve de figuras conocidas, imágenes y cámara.
 
@@ -24,7 +24,7 @@ Consultar PRUEBA-EN-CLASE.md para una comparación breve de figuras conocidas, i
 2. La app abre en **Guía**, con una actividad cada vez. **Empezar o repetir** reproduce la explicación y el recorrido. La voz es opcional.
 3. Explora, pide una pista o usa **Me perdí** para escuchar centro y esquinas. **Lo encontré** guarda tu impresión; no exige acertar ni avanzar.
 4. **Continuar** cambia de actividad. **Elegir una actividad** permite saltar libremente. La actividad y variante se guardan.
-5. **Sonido** contiene calibración y ayudas. **Explorar** conserva el laboratorio. **Sesión** exporta datos y analiza JSON de Android o web.
+5. **Sonido** contiene calibración y ayudas. **Explorar** conserva el laboratorio. **Sesión** exporta datos, consulta sesiones anteriores sin mezclarlas y analiza JSON de Android, Windows o web. Iniciar otra sesión archiva la anterior; los fallos de guardado y el límite de registros tienen un aviso persistente.
 
 ## Guía y ayudas
 
@@ -52,7 +52,7 @@ Con TalkBack, usa los controles nativos. La app recibe eventos hover del lienzo,
 
 ## Datos
 
-Sin permisos de internet, micrófono, contactos ni almacenamiento general. Se solicita VIBRATE y CAMERA; el permiso de cámara se pide al abrirla. Importación y exportación mediante el selector de documentos de Android. La voz usa el motor TTS del teléfono.
+El manifiesto declara INTERNET para las API opcionales, VIBRATE y CAMERA; el permiso de cámara se pide al abrirla. No solicita micrófono, contactos ni almacenamiento general. Importación y exportación usan el selector de documentos. La voz local Genny funciona sin red; las condiciones de una voz TTS instalada dependen de su motor.
 
 La sesión contiene un UUID aleatorio, tiempos relativos, geometría, z declarada, versión sonora, actividad/variante, separación, ajustes, respuestas y esfuerzo. Se registran cambios de componente, no un trazado continuo del dedo. Los autoinformes y pedidos de ayuda se separan de los aciertos. Cada evento mantiene su versión sonora.
 
@@ -60,14 +60,14 @@ El archivo importado se resume localmente sin mezclarse con la sesión actual. N
 
 ## Compilar y verificar
 
-JDK 21, SDK platform android-36, Build Tools 35.0.0. Sin Gradle ni dependencias externas.
+JDK 21, SDK platform android-36, Build Tools 35.0.0. Sin Gradle. ONNX Runtime, modelos, JNA y OpenAL se preparan con los scripts compartidos y conservan hashes y licencias; OpenAL Android necesita NDK y CMake.
 
 ```powershell
 .\test.ps1 -Jdk 'C:\ruta\al\jdk'
-.\build.ps1 -AndroidSdk 'C:\ruta\al\sdk' -Jdk 'C:\ruta\al\jdk'
+.\build.ps1 -AndroidSdk 'C:\ruta\al\sdk' -Jdk 'C:\ruta\al\jdk' -Ndk 'C:\ruta\al\ndk' -Cmake 'C:\ruta\a\cmake.exe'
 ```
 
-Se usan javac, D8, AAPT2, zipalign y apksigner. Conservar `private/formas-pruebas.jks` para actualizaciones; no incluirla en fuentes ni usarla como clave de publicación de producción.
+Se usan javac, D8, AAPT2, zipalign y apksigner. Conservar `private/formas-pruebas.jks` para actualizaciones; no incluirla en fuentes ni usarla como clave de publicación de producción. Si falta, la construcción se detiene antes de preparar dependencias. Sólo para una instalación nueva con otra identidad de firma, usa `-CreateTestKey`; esa clave no permite actualizar una instalación firmada con otra.
 
 Pruebas JVM de extracción: dibujos, fotos sintéticas, transparencia, inversión, huecos, componentes diagonales, detalle y presupuestos. Pruebas de regresión: 2.500 geometrías anteriores; 29 actividades × 16 variantes × 3 separaciones; límites, filtros, huecos, contacto, relleno/negativo, HRTF y PCM. Compilación y firma verificadas. No hay teléfono conectado ni emulador ejecutable en el entorno: TalkBack, TTS, vibración, latencia y utilidad perceptiva requieren prueba real.
 

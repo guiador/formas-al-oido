@@ -1,10 +1,10 @@
 # Formas al oído para Windows 0.8
 
-Abre la pestaña **Matemáticas** para pizarra progresiva, operaciones exactas, ecuaciones lineales, ejemplos algebraicos/trigonométricos y plano cartesiano. Usa un TTS instalado y no necesita Python. [Manual y límites](../docs/MATEMATICAS.md).
+Abre la pestaña **Matemáticas** para pizarra progresiva, operaciones exactas, ecuaciones lineales, ejemplos algebraicos/trigonométricos y plano cartesiano. Incluye voz local Genny y permite usar voces SAPI instaladas; no necesita Python. [Manual y límites](../docs/MATEMATICAS.md).
 
 Interfaz nativa Windows Forms (.NET Framework 4.8), con un proceso Java local incluido para reutilizar Geometry, Curriculum, TouchMap, ImageTrace y Sound del módulo core. No usa navegador, WebView ni servidor. El protocolo entre procesos sólo usa entrada y salida estándar. La síntesis PCM de 44.1 kHz sale por Java Sound al dispositivo predeterminado de Windows.
 
-Incluye 29 actividades guiadas, figuras libres, recorrido por elementos, ratón con botón izquierdo, flechas con tres pasos, tacto mediante WM_TOUCH, perfiles Suave/Cuerda/Retro, estéreo/HRTF/mono experimental, contorno/relleno/negativo, importación local de imágenes, ejemplos conocidos y exportación JSON sin imágenes ni sus contornos. No es una copia completa de la interfaz Android: cámara en directo, cuestionarios y filtros por componente quedan pendientes.
+Incluye 29 actividades guiadas, figuras libres, recorrido por elementos, ratón con botón izquierdo, flechas con tres pasos, tacto mediante WM_TOUCH, perfiles Suave/Cuerda/Retro, estéreo/HRTF/mono experimental, contorno/relleno/negativo, importación local de imágenes, ejemplos conocidos y exportación JSON sin imágenes ni sus contornos. No es una copia completa de la interfaz Android: cámara en directo y cuestionarios quedan pendientes. Imagen inteligente permite seleccionar y ampliar componentes reconocidos.
 
 Los botones/listas/campos de texto son controles nativos con nombres accesibles. La navegación por lienzo no atrapa Tab. La voz SAPI es opcional y usa voces instaladas, con preferencia por español. NVDA/Narrador y la percepción espacial requieren validación humana.
 
@@ -33,7 +33,7 @@ XInput 1.4: detectar capacidades, probar pulso breve y activar vibración en cam
 
 Preferencias y sesión actual en `%LOCALAPPDATA%\FormasAlOido`. No se almacena una biblioteca de fotos. La importación crea una copia temporal PNG sin EXIF, limitada a 768 píxeles, que se elimina al terminar el análisis o al cerrar. El límite de entrada de 80 megapíxeles se comprueba tras abrir la cabecera con GDI+. No deben usarse imágenes de fuentes no confiables para esta prueba inicial.
 
-La sesión registra ajustes, impresiones, actividad/variante o semilla de figura generada e identificadores de imagen aleatorios. No incluye rutas ni geometría de las fotos. Las sesiones nuevas se guardan por identificador en sessions/session-IDENTIFICADOR.json; abrir de nuevo no reemplaza la anterior. Un session-current.json antiguo no se elimina. Exportar sigue guardando únicamente la sesión abierta; falta un visor/importador del historial. No hay transmisión por red ni lectura automática desde este chat.
+La sesión registra ajustes, impresiones, actividad/variante o semilla de figura generada e identificadores de imagen aleatorios. No incluye rutas ni geometría de las fotos. Las sesiones nuevas se guardan por identificador en sessions/session-IDENTIFICADOR.json; abrir de nuevo no reemplaza la anterior. Un session-current.json antiguo no se elimina. Exportar guarda la sesión abierta. Ver sesiones guardadas permite consultar y exportar una anterior sin mezclarla con la actual. Iniciar otra sesión conserva la anterior. El guardado es asíncrono, con temporal y respaldo; los fallos y el límite de 20.000 registros se anuncian en un aviso persistente. Los motores locales no transmiten imágenes. El botón de API en Imagen inteligente envía la captura completa al proveedor configurado; requiere una acción explícita y puede tener coste. No hay lectura automática desde este chat.
 
 ## Verificación
 
@@ -41,7 +41,7 @@ El núcleo tiene sus pruebas JVM en core/. engine-checks.cjs verifica las dos ar
 
 ## Taller (0.2)
 
-WindowsStudio.cs separa los controles de trazado y lectura del formulario principal. Incluye fondo visual, captura temporal, selección de trazos, regiones cerradas, fragmentos y proyectos comunes con Android. La copia local studio-current.json contiene geometría y etiquetas; las sesiones de resultados sólo guardan cantidades y ajustes. Ver [manual](../docs/TALLER-DE-TRAZOS.md).
+WindowsStudio.cs separa los controles de trazado y lectura del formulario principal. Escuchar guía agrupa una ruta señalada en directo para repetir sólo sus tramos, también más despacio; no borra el trabajo anterior. Consulta [el manual de guía](../docs/ESCUCHAR-GUIA.md). Incluye fondo visual, captura temporal, selección de trazos, regiones cerradas, fragmentos y proyectos comunes con Android. La copia local studio-current.json contiene geometría y etiquetas; las sesiones de resultados sólo guardan cantidades y ajustes. Ver [manual](../docs/TALLER-DE-TRAZOS.md).
 
 ## Imagen inteligente
 

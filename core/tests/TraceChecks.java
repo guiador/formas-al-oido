@@ -18,6 +18,16 @@ public final class TraceChecks {
   Sound.Program contour=ImageScan.contour(g,s,new Geometry.Point(500,350));check(contour.spans.get(0).a.distance(new Geometry.Point(500,350))<.01,"nearest contour vertex start");check(g.shapes.get(0).points.get(0).x==100,"source not moved");Sound.Program longProgram=new Sound.Program(s).moveTimed(new Geometry.Point(0,0),new Geometry.Point(600,450),5).limited(1);check(longProgram.duration==1&&longProgram.spans.get(0).b.x==120,"clipped program interpolates endpoint");
   TraceDrawing held=new TraceDrawing();held.begin(40,50,0,"Pausa");Geometry before=held.geometry();held.add(90,50,300);check(held.geometry()!=before,"geometry invalidated after recording");held.finish(1300);check(held.strokes().get(0).samples().get(2).time==1300,"pen hold end time retained");check(held.playback(s,0,-1).spans.stream().filter(a->a.kind.equals("line")).count()==2,"stationary hold reproduced");
   Sound.Settings mono=new Sound.Settings();mono.spatial=2;double previous=-1;for(double gain:new double[]{0,.2,1}){Sound.Renderer renderer=new Sound.Renderer(null);renderer.program(new Sound.Program(mono).sample(new Geometry.Point(300,225),.3,gain));short[] pcm=new short[8820];renderer.render(pcm,4410,mono);double energy=0;for(int i=0;i<pcm.length;i+=2){check(pcm[i]==pcm[i+1],"raster mono survives summation");check(Math.abs((int)pcm[i])<28000,"raster PCM bounded");energy+=(double)pcm[i]*pcm[i];}check(energy>previous,"luminance gain ordering audible in PCM");previous=energy;}
-  System.out.println("PASS "+checks+" trace/scan checks: original order, timing, pen lifts, roundtrip, bounds, malformed projects, lattice coverage, quadrants, fill holes, anchors and duration.");
+  Geometry targetSquare=new Geometry(0,Collections.singletonList(new Geometry.Shape(Curriculum.points(160,85,440,85,440,365,160,365),true,false)));
+  TraceDrawing exact=new TraceDrawing();exact.begin(160,85,0,"Cuadrado");exact.add(440,85,100);exact.add(440,365,200);exact.add(160,365,300);exact.end();exact.strokes().get(0).closed=true;
+  TraceEvaluation.Result exactEval=TraceEvaluation.compare(targetSquare,exact,TraceEvaluation.DEFAULT_TOLERANCE);
+  check(exactEval.coverage>99&&exactEval.precision>99&&exactEval.score>99&&exactEval.meanDistance<1&&exactEval.topologyMatch,"exact trace evaluation");
+  TraceDrawing partial=new TraceDrawing();partial.begin(160,105,0,"Parcial");partial.add(440,105,100);partial.end();
+  TraceEvaluation.Result partialEval=TraceEvaluation.compare(targetSquare,partial,TraceEvaluation.DEFAULT_TOLERANCE);
+  check(partialEval.coverage>10&&partialEval.coverage<60&&partialEval.precision>90&&!partialEval.topologyMatch,"partial shifted trace evaluation");
+  TraceEvaluation.Result emptyEval=TraceEvaluation.compare(targetSquare,new TraceDrawing(),TraceEvaluation.DEFAULT_TOLERANCE);
+  check(emptyEval.score==0&&emptyEval.summary.contains("al menos un trazo"),"empty trace evaluation");
+  rejects(()->TraceEvaluation.compare(targetSquare,exact,2.0));
+  System.out.println("PASS "+checks+" trace/scan checks: original order, timing, pen lifts, roundtrip, bounds, malformed projects, lattice coverage, quadrants, fill holes, anchors, trace comparison and duration.");
  }
 }

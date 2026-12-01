@@ -15,6 +15,25 @@ function makeFigure(seed,family='mix'){
  return{seed,family:f,shapes,vertices,edges,regions,closed:shapes.every(s=>s.closed)};
 }
 function distance(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy);}
+function basicStartSteps(){return[
+ {step:0,title:'Paso 1 de 4: Izquierda, centro y derecha',instruction:'Escucharás tres señales seguidas: izquierda, centro y derecha, a media altura.'},
+ {step:1,title:'Paso 2 de 4: Arriba, centro y abajo',instruction:'Escucharás tres señales verticales: arriba con tono agudo, centro y abajo con tono grave.'},
+ {step:2,title:'Paso 3 de 4: Encuentra el punto central',instruction:'Hay un punto en el centro del lienzo. Escucha la referencia y búscalo.'},
+ {step:3,title:'Paso 4 de 4: Recorre un círculo y responde',instruction:'Escucha el recorrido completo de un círculo y responde si es cerrado o abierto.'}
+];}
+function compareTraces(targetShapes,drawnPoints,tolerance=24){
+ if(!Array.isArray(targetShapes)||!targetShapes.length||!Array.isArray(drawnPoints)||drawnPoints.length<2)return{coverage:0,precision:0,score:0,meanDistance:0};
+ const sampleShapes=shapes=>{const pts=[];shapes.forEach(s=>{const p=s.points||[];if(p.length===1){pts.push(p[0]);return;}const segs=p.length-(s.closed?0:1);for(let i=0;i<segs;i++){const a=p[i],b=p[(i+1)%p.length],len=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(len/4));for(let k=(i===0?0:1);k<=n;k++)pts.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n]);}});return pts;};
+ const minToShapes=(pt,shapes)=>{let best=Infinity;shapes.forEach(s=>{const p=s.points||[];if(p.length===1){best=Math.min(best,Math.hypot(pt[0]-p[0][0],pt[1]-p[0][1]));return;}const segs=p.length-(s.closed?0:1);for(let i=0;i<segs;i++)best=Math.min(best,distance(pt,p[i],p[(i+1)%p.length]));});return best;};
+ const drawnShapes=[{points:drawnPoints,closed:false}];
+ const tPts=sampleShapes(targetShapes),dPts=sampleShapes(drawnShapes);
+ if(!tPts.length||!dPts.length)return{coverage:0,precision:0,score:0,meanDistance:0};
+ let covered=0,accurate=0,sumDist=0;
+ tPts.forEach(p=>{const d=minToShapes(p,drawnShapes);if(d<=tolerance)covered++;sumDist+=d;});
+ dPts.forEach(p=>{const d=minToShapes(p,targetShapes);if(d<=tolerance)accurate++;sumDist+=d;});
+ const coverage=100*covered/tPts.length,precision=100*accurate/dPts.length,score=(coverage+precision)<=0?0:2*coverage*precision/(coverage+precision);
+ return{coverage:Math.round(coverage*10)/10,precision:Math.round(precision*10)/10,score:Math.round(score*10)/10,meanDistance:Math.round((sumDist/(tPts.length+dPts.length))*10)/10};
+}
 let session;try{session=JSON.parse(localStorage.getItem(KEY));}catch{}if(!session||session.version!==VERSION||!Array.isArray(session.events))session=fresh();
 function fresh(){return{schema:1,version:VERSION,id:crypto.randomUUID(),events:[]};}
 let origin=performance.now()-(session.events.at(-1)?.t||0),figure,index=0,trial=session.events.reduce((n,e)=>Math.max(n,e.trial||0),0),trialStart=0,answered=false,target=0,ctx,master,timers=[],nodes=new Set(),lastTouch=0;
@@ -28,8 +47,10 @@ function tone(p,kind='vertex',duration=.18,delay=0,quiet=false){if(!ctx||ctx.sta
 // Spatial pitch is reserved for position; separate short markers carry structure.
 function cue(p,kind,delay=0){
  const patterns={start:[660],corner:[1100],bend:[820],turn:[880,660],end:[440,330],closed:[660,880,660]};
+ const partials={start:[[1,0.74],[2,0.18],[4,0.08]],corner:[[1,0.68],[2.76,0.22],[5.4,0.10]],bend:[[1,0.7],[2,0.3]],turn:[[1,0.7],[2,0.3]],end:[[1,0.74],[2,0.18],[4,0.08]],closed:[[1,0.60],[2,0.25],[3.01,0.15]]};
  if(!ctx||ctx.state!=='running')return;
- (patterns[kind]||patterns.corner).forEach((hz,i)=>{const at=ctx.currentTime+delay+i*.09,o=ctx.createOscillator(),g=ctx.createGain(),pan=ctx.createStereoPanner();pan.pan.value=Math.max(-1,Math.min(1,p[0]/300-1));o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(.13,at+.008);g.gain.exponentialRampToValueAtTime(.0001,at+.065);o.connect(g);g.connect(pan);pan.connect(master);o.start(at);o.stop(at+.075);nodes.add(o);o.onended=()=>{nodes.delete(o);o.disconnect();g.disconnect();pan.disconnect();};});
+ const ratios=partials[kind]||partials.corner;
+ (patterns[kind]||patterns.corner).forEach((hz,i)=>{const at=ctx.currentTime+delay+i*.09,pan=ctx.createStereoPanner();pan.pan.value=Math.max(-1,Math.min(1,p[0]/300-1));pan.connect(master);let rem=ratios.length;ratios.forEach(([r,w])=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=hz*r;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(.13*w,at+.006);g.gain.exponentialRampToValueAtTime(.0001,at+.065);o.connect(g);g.connect(pan);o.start(at);o.stop(at+.075);nodes.add(o);o.onended=()=>{nodes.delete(o);o.disconnect();g.disconnect();if(--rem===0)pan.disconnect();};});});
 }
 function pathDuration(points){let length=0;for(let i=1;i<points.length;i++)length+=Math.hypot(points[i][0]-points[i-1][0],points[i][1]-points[i-1][1]);return Math.max(.18,length/180*+$('speed').value);}
 function glide(points,delay=0){

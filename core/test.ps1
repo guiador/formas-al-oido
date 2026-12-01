@@ -1,32 +1,46 @@
-param([string]$Jdk='')
+﻿param([string]$Jdk='')
 $ErrorActionPreference='Stop'
 $workspace=Split-Path -Parent $MyInvocation.MyCommand.Path
 . (Join-Path (Split-Path -Parent $workspace) 'tools/Build-Helpers.ps1')
 $Jdk=Resolve-ProjectJdk $Jdk
+$javac=Resolve-JavaTool $Jdk 'javac'
+$java=Resolve-JavaTool $Jdk 'java'
 $out=Join-Path $workspace 'tests/out'
 Reset-GeneratedDirectory $out (Join-Path $workspace 'tests')
 $sources=@(Get-ChildItem -LiteralPath "$workspace/src","$workspace/tests" -Recurse -Filter '*.java' | ForEach-Object FullName)
-& "$Jdk/bin/javac.exe" --release 8 -encoding UTF-8 -d $out @sources
+& $javac --release 8 -encoding UTF-8 -d $out @sources
 if($LASTEXITCODE -ne 0){throw 'Compilación de pruebas del núcleo fallida'}
-& "$Jdk/bin/java.exe" -cp $out CoreChecks "$workspace/assets/kemar.bin"
+& $java -cp $out CoreChecks "$workspace/assets/kemar.bin"
 if($LASTEXITCODE -ne 0){throw 'Pruebas de geometría/audio fallidas'}
-& "$Jdk/bin/java.exe" -cp $out ImageChecks
+& $java -cp $out ImageChecks
 if($LASTEXITCODE -ne 0){throw 'Pruebas de extracción de imágenes fallidas'}
-
-& "$Jdk/bin/java.exe" -cp $out TraceChecks
+& $java -cp $out TraceChecks
 if($LASTEXITCODE -ne 0){throw 'Pruebas de trazado y lectura fallidas'}
-& "$Jdk/bin/java.exe" -cp $out OrientationChecks
+& $java -cp $out OrientationChecks
 if($LASTEXITCODE -ne 0){throw 'Pruebas de orientación, pausa y autoría fallidas'}
-& "$Jdk/bin/java.exe" -cp $out VisionChecks
+& $java -cp $out VisionChecks
 if($LASTEXITCODE -ne 0){throw 'Pruebas de regiones y proveedores de IA fallidas'}
-& "$Jdk/bin/java.exe" -cp $out SceneMapChecks
+& $java -cp $out SceneMapChecks
 if($LASTEXITCODE -ne 0){throw 'Pruebas de nodos y contacto unificado fallidas'}
-& "$Jdk/bin/java.exe" -cp $out VoiceChecks "$workspace/assets/voice/genny-es.bin" "$out/genny-matematicas.wav"
+& $java -cp $out VoiceChecks "$workspace/assets/voice/genny-es.bin" "$out/genny-matematicas.wav"
 if($LASTEXITCODE -ne 0){throw 'Pruebas de voz local Genny fallidas'}
-& "$Jdk/bin/java.exe" -cp $out MathChecks
+& $java -cp $out MathChecks
 if($LASTEXITCODE -ne 0){throw 'Pruebas matemáticas fallidas'}
-
-& "$Jdk/bin/java.exe" -cp $out TeachingChecks
+& $java -cp $out TeachingChecks --verify "$workspace/assets/teaching"
 if($LASTEXITCODE -ne 0){throw 'Pruebas de lecciones y anotaciones fallidas'}
-& "$Jdk/bin/java.exe" -cp $out MathExplorationChecks
+& $java -cp $out MathExplorationChecks
 if($LASTEXITCODE -ne 0){throw 'Pruebas de exploración matemática fallidas'}
+& $java -cp $out StorageChecks "$out/storage"
+if($LASTEXITCODE -ne 0){throw 'Pruebas de persistencia y recuperación fallidas'}
+& $java -cp $out GuideChecks
+if($LASTEXITCODE -ne 0){throw 'Pruebas de guía acompañada fallidas'}
+& $java -cp $out DraftChecks
+if($LASTEXITCODE -ne 0){throw 'Pruebas de borrador matemático fallidas'}
+& $java -cp $out TrigChecks
+if($LASTEXITCODE -ne 0){throw 'Pruebas del taller de trigonometría fallidas'}
+& $java -cp $out GistChecks
+if($LASTEXITCODE -ne 0){throw 'Pruebas de primer vistazo fallidas'}
+& $java -cp $out SpatialSceneChecks
+if($LASTEXITCODE -ne 0){throw 'Pruebas de SpatialScene fallidas'}
+& $java -cp $out CatalogChecks "$workspace/assets/gallery"
+if($LASTEXITCODE -ne 0){throw 'Pruebas del catálogo de observación fallidas'}

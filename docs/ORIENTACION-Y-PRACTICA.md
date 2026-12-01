@@ -5,7 +5,7 @@ Disponible en las aplicaciones nativas Android 0.8 y Windows 0.3. El prototipo w
 ## Escuchar con control
 
 1. Inicia una actividad, contorno, trazo o barrido.
-2. En Android abre **Orientación**; entrar en esta sección pausa sin borrar el recorrido. En Windows abre **Orientación y pausa**.
+2. En Android abre **Orientación**; entrar en esta sección pausa sin borrar el recorrido. En Windows abre **Orientación y pausa**; la pérdida de foco del lienzo pausa sin borrar el recorrido ni el marcador. La lectura con Genny también conserva esa pausa.
 3. **Pausar** conserva la posición. **Continuar** prosigue desde ella.
 4. **Retroceder cinco segundos** retrocede como máximo cinco segundos y queda en pausa. Pulsa Continuar para escuchar.
 5. **Guardar marcador** conserva un punto del recorrido y pausa. **Volver al marcador** vuelve a ese punto y pausa.
@@ -20,7 +20,7 @@ Detener, tocar el lienzo o cambiar de escena cancela el recorrido y su marcador.
 
 **Dónde dejé el puntero** describe la última posición de exploración y el componente más cercano. Su distancia se mide al trazo, no al interior de una región. Es diferente de la posición de reproducción: escuchar automáticamente no mueve el puntero.
 
-El resumen del fondo importado se refiere a contornos extraídos por contraste; las etiquetas de los trazos son aportadas por su autor. Los perfiles conservan la gramática espacial existente. No se ha añadido IA semántica.
+El resumen describe la geometría disponible: contornos de ejemplos o nodos de objetos reconocidos, según la fuente. Las etiquetas de los trazos son aportadas por su autor. La interpretación opcional de fotografías está en [Imagen inteligente](IMAGEN-INTELIGENTE.md); sus cajas no son siluetas. Los perfiles conservan la gramática espacial existente.
 
 ## Dibujar sin arrastrar
 

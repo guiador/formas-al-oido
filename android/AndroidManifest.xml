@@ -10,6 +10,8 @@
   <queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>
   <application android:label="Formas al oído" android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false" android:supportsRtl="true" android:usesCleartextTraffic="true">
     <activity android:name=".MathActivity" android:exported="false" />
+    <activity android:name=".TrigActivity" android:exported="false" />
+    <activity android:name=".GistActivity" android:exported="false" />
     <activity android:name=".ImageExplorerActivity" android:exported="false" />
     <activity android:name=".StudioActivity" android:exported="false" />
     <activity android:name=".MainActivity" android:exported="true">

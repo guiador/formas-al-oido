@@ -7,4 +7,8 @@ for(const family of ['triangle','quad','open','curve','nested'])for(let seed=0;s
  assert.equal(f.regions.length,family==='open'?0:family==='nested'?2:1);
 }
 assert.equal(box.distance([5,4],[0,0],[10,0]),4);assert.equal(box.distance([0,0],[1,0],[2,0]),1);
-console.log('PASS: 2500 reproducible figures; boundaries, closure, vertices, regions and hit distance.');
+assert.equal(box.basicStartSteps().length,4);
+const evalExact=box.compareTraces([{points:[[100,100],[300,100],[300,300],[100,300]],closed:true}],[[100,100],[300,100],[300,300],[100,300],[100,100]],24);
+assert(evalExact.score>95&&evalExact.coverage>95&&evalExact.precision>95);
+assert.equal(box.compareTraces([{points:[[100,100],[300,100]],closed:false}],[],24).score,0);
+console.log('PASS: 2500 reproducible figures; boundaries, closure, vertices, regions, basic start, trace evaluation and hit distance.');

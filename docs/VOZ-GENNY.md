@@ -2,11 +2,11 @@
 
 La aplicación incorpora un banco de palabras españolas sintetizadas con [Genny de ogomez92](https://github.com/ogomez92/genny), reproducido con código Java compartido. Android usa AudioTrack y Windows Java Sound. No se necesita SAPI, un TTS instalado, Python ni Internet para reproducirlo.
 
-Es una voz sintética de respaldo, con concatenación de palabras y pausas. No conserva la prosodia de una frase sintetizada completa. Las palabras que no estén en el banco se anuncian mediante deletreo; esto incluye nombres propios o anotaciones nuevas. No se presenta como un port completo del sintetizador Python ni como una voz neuronal. Su inteligibilidad requiere una prueba auditiva con usuarios.
+Es una voz sintética de respaldo que combina **60 frases frecuentes pre-renderizadas con prosodia continua** (locuciones matemáticas, orientación espacial y etiquetas docentes con timbre `crisp_reader`) y **2.439 palabras españolas** del vocabulario de la aplicación y de las lecciones `.fao`, además de resolución en tiempo de ejecución de palabras sin tilde, plurales, adverbios en `-mente` y compuestos. Las palabras desconocidas que no puedan resolverse se anuncian mediante deletreo. No se presenta como un port completo del sintetizador Python en tiempo de ejecución ni como una voz neuronal. Su inteligibilidad requiere una prueba auditiva con usuarios.
 
 En Windows, **Usar voz local Genny incluida, sin SAPI** está en Sonido y mando. Se usa también como respaldo si no hay voz SAPI disponible. En Android, la opción está en Sonido y en Imagen inteligente; en Matemáticas aparece como el primer motor de la lista, incluso si Android no tiene ningún TTS instalado. Las opciones de voz instalada siguen disponibles.
 
-La capa `MathSpeech` convierte los símbolos a texto antes de enviarlos a cualquier voz: `x^2 = 1/2` se pronuncia «equis elevado a dos igual a uno sobre dos». Los decimales mantienen sus cifras después de la coma. También se convierten operadores Unicode, comparaciones, porcentajes, paréntesis, raíces y nombres de funciones. El texto visual, los cálculos y las anotaciones guardadas conservan su contenido original.
+La capa `MathSpeech` convierte los símbolos, unidades de medida/frecuencia/datos (`km`, `cm`, `mm`, `kg`, `Hz`, `kHz`, `MB`, `GB`), monedas (`€`, `$`) y abreviaturas españolas (`pág.`, `núm.`, `etc.`, `aprox.`) a texto antes de enviarlos a cualquier voz: `x^2 = 1/2` se pronuncia «equis elevado a dos igual a uno sobre dos» (usando las frases continuas `#elevado a` e `#igual a` en `GennyVoice`). Los decimales mantienen sus cifras después de la coma. También se convierten operadores Unicode, comparaciones, porcentajes, paréntesis, raíces y nombres de funciones. El texto visual, los cálculos y las anotaciones guardadas conservan su contenido original.
 
 El reproductor permite cancelar una frase al detener o cambiar de pantalla. La exploración matemática espera a que termine la voz para volver a producir tonos de contacto. En el mapa de objetos, mantener el contacto dentro de la misma zona no vuelve a iniciar la etiqueta.
 
@@ -18,7 +18,7 @@ El reproductor permite cancelar una frase al detener o cambiar de pantalla. La e
 
 ## Regenerar
 
-La generación requiere Python, numpy y scipy. Acepta un checkout original o la bifurcación local `genny-tts`, con su adaptador `genny_bridge.py` y articulación española `spanish_r.py`. El banco actual usa esta bifurcación y contiene la R/RR mejorada. El DSP C acelera la construcción; las aplicaciones siguen reproduciendo PCM sin cargar Python ni la biblioteca C de Genny. Ejecuta:
+La generación con la bifurcación local `genny-tts` (0.2.0+, revisión upstream `13258e8` de `ogomez92/genny`) utiliza su motor unificado `genny_engine.py` acelerado en C (`genny_dsp.c`), **sin requerir NumPy ni SciPy**. También sigue aceptando un checkout original de Genny si se dispone de NumPy/SciPy. El banco actual (`2.526` entradas: `2.439` palabras, `27` letras y `60` frases continuas con voz `female` y timbre docente `crisp_reader`) se genera con `genny-tts`. Las aplicaciones siguen reproduciendo PCM sin cargar Python ni la biblioteca C de Genny. Ejecuta:
 
 ```
 python tools/Build-Genny-Voice.py RUTA_AL_CHECKOUT_DE_GENNY
@@ -26,6 +26,6 @@ python tools/Build-Genny-Voice.py RUTA_AL_CHECKOUT_DE_GENNY
 python tools/Build-Genny-Voice.py ../genny-tts
 ```
 
-La caché se guarda en `tools/tts-cache/`, excluida de Git. Se separa automáticamente por hashes del código Python, biblioteca nativa cargada, generador, versiones numpy/scipy y parámetros de voz. Cambiar la articulación de R o el DSP ya no reutiliza audio antiguo. `genny-es.json` registra esos datos además de la revisión original. El código Python de Genny y sus dependencias no se incorporan a las aplicaciones.
+La caché se guarda en `tools/tts-cache/`, excluida de Git. Se separa automáticamente por hashes del motor Python, adaptador, articulación española, diccionario CMUdict, biblioteca nativa cargada, generador y parámetros de voz. `genny-es.json` registra esos datos además de la revisión original `13258e8`. El código Python de Genny y sus dependencias no se incorporan a las aplicaciones.
 
-Con el Python y dependencias del laboratorio, `python tools/tests/check_genny_fork.py ../genny-tts` verifica procedencia, hash y coincidencia exacta del banco en palabras con R, letras y la conjunción «y». También compara el filtro C con SciPy, mide síntesis en el equipo y genera dos WAV de R/RR en `core/tests/out/`. Estos tiempos no miden latencia Android ni comprensión auditiva. Véase [la revisión técnica](REVISION-GENNY-C.md).
+Con Python estándar, `python tools/tests/check_genny_fork.py ../genny-tts` verifica procedencia, hash y coincidencia exacta del banco en palabras con R, letras, la conjunción «y» y frases continuas (`#igual a`, `#elevado a`, `#raíz cuadrada de`, `#nota`). También compara la síntesis C DSP frente al respaldo en Python puro, mide tiempos en el equipo y genera dos WAV de R/RR en `core/tests/out/`. Estos tiempos no miden latencia Android ni comprensión auditiva. Véase [la revisión técnica](REVISION-GENNY-C.md).
